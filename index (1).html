@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNO Online</title>
+<meta name="claude:search" content="Ein Kartenspiel nach UNO-Regeln für zwei Spieler, die sich über einen Raumcode verbinden und live gegeneinander spielen. Mit Chatleiste neben dem Spieltisch und einem Übungsmodus gegen den Computer. Dunkelroter Kartentisch mit bunten Karten, ähnlich einem klassischen Ablegespiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Spieleabend unter Freunden, laut und verspielt
+   IDEA: ein Kartentisch unter einer Lampe, Karten wie echte Spielkarten
+   PICTURE: der Spieltisch selbst – Ablagestapel, Hände, Chat daneben
+   COLOUR and TYPE: dunkles Tischrot, die vier Kartenfarben als Akzente; Lilita One + Nunito
+   LAYOUT: Tisch links groß, Chat rechts; unter 820px Chat unter dem Tisch */
+:root{color-scheme:dark;--bg:#1a0a0d;--felt:#5c1219;--ink:#fff6ea;--mute:#d9b8b0;--r:#e3262f;--y:#f5c000;--g:#22a045;--b:#1f66d1;--panel:#2a1014;--line:#4a1f25}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#14070a;color:var(--ink);padding:0 14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lobby{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 30%,#7a1a22 0,var(--bg) 70%)}
+.lob{width:min(440px,100%);text-align:center}
+.lob h1{font-size:clamp(56px,14vw,96px);line-height:1;margin:0;color:var(--y);text-shadow:4px 4px 0 var(--r),8px 8px 0 #000}
+.lob .fan{display:flex;justify-content:center;margin:22px 0 26px;height:110px}
+.lob .fan .card{margin:0 -14px;transform-origin:50% 120%}
+.lob p{color:var(--mute);margin:6px 0 18px}
+.lob label{display:block;text-align:left;font-weight:700;margin:14px 0 6px}
+.lob input{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 140px}
+.big{background:var(--y);color:#2a1300;width:100%;margin-top:14px;font-size:18px}
+.sec{background:#fff;color:#2a1300}.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#net{font-size:14px;color:var(--mute);margin-top:18px;min-height:1.5em}
+#err{color:#ff9d9d;font-weight:700;min-height:1.5em;margin-top:8px}
+</style>
+<section id="lobby">
+  <div class="lob">
+    <h1>UNO</h1>
+    <div class="fan" id="fan"></div>
+    <p id="intro">Zu zweit online spielen – einer erstellt das Spiel und schickt den Einladungslink, der andere klickt drauf und tritt bei. Kein Konto nötig.</p>
+    <label for="name">Dein Name</label>
+    <input id="name" maxlength="20" autocomplete="nickname" placeholder="z. B. Claude">
+    <button class="big" id="host" disabled>Neues Spiel erstellen</button>
+    <label for="code">Code vom Freund</label>
+    <div class="row"><input id="code" maxlength="4" placeholder="ABCD" autocapitalize="characters"><button class="sec" id="join" disabled>Beitreten</button></div>
+    <button class="ghost big" id="bot">Gegen den Computer üben</button>
+    <div id="err" role="alert"></div>
+    <div id="net">Verbinde …</div>
+  </div>
+</section>
+
+<style>
+#game{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100vh}
+.table{background:radial-gradient(ellipse at 50% 45%,#8a1f28 0,var(--felt) 45%,#2a080c 100%);display:flex;flex-direction:column;padding:14px max(3vw,12px) 18px;gap:12px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top .score{font-family:"Lilita One";font-size:28px;margin-inline:auto}
+.chip{background:#0006;border-radius:999px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:8px;font-weight:800}
+.chip button{min-height:34px;padding:0 12px;background:var(--y);color:#2a1300}
+.seat{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.who{font-weight:800;background:#0005;border-radius:999px;padding:4px 14px}
+.who.turn{background:var(--y);color:#2a1300}
+.badge{background:var(--r);color:#fff;font-family:"Lilita One";padding:2px 10px;border-radius:8px;transform:rotate(-6deg)}
+.backs{display:flex;justify-content:center;flex-wrap:wrap;padding-left:22px}
+.backs .card{margin-left:-22px;width:46px}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,48px);min-height:200px}
+.pile{position:relative;padding:10px;border-radius:20px;box-shadow:0 0 0 5px var(--cur,#fff),0 0 40px var(--cur,#fff)}
+.pile .card{width:clamp(84px,12vw,110px)}
+.deckbtn{background:none;padding:0;min-height:0;border-radius:14px;position:relative}
+.deckbtn .card{width:clamp(76px,10vw,96px);box-shadow:4px 4px 0 #000,8px 8px 0 #0008}
+.deckbtn.live .card{animation:pulse 1.2s ease-in-out infinite}
+.deckbtn small{position:absolute;bottom:-26px;left:0;right:0;color:var(--mute);font-size:13px}
+@keyframes pulse{50%{transform:translateY(-6px)}}
+.status{text-align:center}
+.status b{font-family:"Lilita One";font-size:clamp(22px,3vw,30px);display:block;line-height:1.1}
+.status span{color:var(--mute);font-size:15px}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:44px}
+#uno{background:var(--r);color:#fff;font-family:"Lilita One";font-size:20px;box-shadow:0 4px 0 #7a0b10}
+#pass{background:#fff;color:#2a1300}
+#catch{background:var(--y);color:#2a1300;box-shadow:0 4px 0 #8a6a00}
+.hand{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding-top:12px}
+.hand .card{width:clamp(58px,7.2vw,80px);transition:transform .15s}
+.hand .card.ok{cursor:pointer;transform:translateY(-10px);box-shadow:0 0 0 3px var(--y),0 10px 18px #0009}
+.hand .card.ok:hover{transform:translateY(-18px)}
+.hand .card.no{filter:brightness(.62)}
+.card{aspect-ratio:2/3;border-radius:12px;border:4px solid #fff;position:relative;display:block;padding:0;min-height:0;color:#fff;box-shadow:0 4px 10px #0007;overflow:hidden;flex:none;font-family:"Lilita One"}
+.c-r{background:var(--r)}.c-y{background:var(--y)}.c-g{background:var(--g)}.c-b{background:var(--b)}.c-w,.c-x{background:#111}.c-k{background:#ff8a1f}.c-k .ov{background:#fff4e0}
+.card .ov{position:absolute;inset:16% 10%;background:#fff;border-radius:50%;transform:rotate(-28deg) scaleX(.85);display:grid;place-items:center;font-size:2.2em;line-height:1;overflow:hidden}
+.card .ov>span{transform:rotate(28deg) scaleX(1.17)}
+.c-r .ov{color:var(--r)}.c-y .ov{color:#c99a00}.c-g .ov{color:var(--g)}.c-b .ov{color:var(--b)}
+.c-w .ov{background:conic-gradient(var(--r) 0 25%,var(--b) 0 50%,var(--y) 0 75%,var(--g) 0);color:#fff;-webkit-text-stroke:1.5px #000}
+.c-x .ov{background:var(--r);color:var(--y);font-size:1.2em}
+.card .cn{position:absolute;top:2px;left:5px;font-size:.95em;line-height:1;text-shadow:1px 1px 0 #0006}
+.card .cn.b{top:auto;left:auto;bottom:2px;right:5px;transform:rotate(180deg)}
+.hand .card{font-size:clamp(15px,1.9vw,20px)}.pile .card,.deckbtn .card{font-size:clamp(20px,2.8vw,26px)}.backs .card{font-size:11px}
+</style>
+<section id="game" hidden>
+  <div class="table">
+    <div class="top">
+      <div class="chip" id="codechip" hidden>Code&nbsp;<span id="codetxt" class="disp" style="font-size:20px"></span><button id="copy">Einladungslink kopieren</button></div>
+      <div class="score" id="score" aria-label="Spielstand">0 : 0</div>
+      <button class="ghost" id="leave">Verlassen</button>
+    </div>
+    <div class="seat"><span class="who" id="nameOpp">…</span><span class="badge" id="oppUno" hidden>UNO!</span><span id="oppN" style="color:var(--mute)"></span></div>
+    <div class="backs" id="backs"></div>
+    <div class="mid">
+      <button class="deckbtn" id="deck" aria-label="Karte ziehen"><div class="card c-x"><span class="ov"><span>★</span></span></div><small id="deckN"></small></button>
+      <div class="pile" id="pile"></div>
+    </div>
+    <div class="status" aria-live="polite"><b id="stat">Warte …</b><span id="msg"></span></div>
+    <div class="acts"><button id="uno" hidden>UNO!</button><button id="pass" hidden>Weiter</button><button id="catch" hidden>Erwischt! Kein UNO gerufen</button></div>
+    <div class="hand" id="hand"></div>
+    <div class="seat"><span class="who" id="nameMe">Du</span></div>
+  </div>
+
+<style>
+.chat{background:var(--panel);border-left:2px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0}
+.chat h2{margin:0;padding:14px 16px;font-size:22px;border-bottom:2px solid var(--line)}
+#msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;background:#ffffff14;border-radius:14px 14px 14px 4px;padding:6px 12px;overflow-wrap:anywhere;align-self:flex-start}
+.m small{display:block;font-weight:800;color:var(--y);font-size:13px}
+.m.me{align-self:flex-end;background:var(--b);border-radius:14px 14px 4px 14px}.m.me small{color:#cfe0ff}
+.empty{color:var(--mute);font-size:14px;margin:auto;text-align:center}
+#chatform{display:flex;gap:8px;padding:12px;border-top:2px solid var(--line)}
+#chatin{flex:1}#chatform button{background:var(--y);color:#2a1300}
+@media(max-width:820px){#game{grid-template-columns:minmax(0,1fr)}.chat{height:380px;position:static;border-left:0;border-top:2px solid var(--line)}}
+</style>
+  <aside class="chat">
+    <h2>Chat</h2>
+    <div id="msgs"><div class="empty">Noch keine Nachrichten.</div></div>
+    <form id="chatform" autocomplete="off"><input id="chatin" maxlength="140" placeholder="Nachricht …" aria-label="Chatnachricht"><button>Senden</button></form>
+  </aside>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10;padding:16px}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:24px;text-align:center;width:min(420px,100%)}
+.box h2{margin:0 0 14px;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors button{height:80px;color:#fff;font-size:18px;text-shadow:1px 1px 0 #0007}
+</style>
+<div class="modal" id="pick" hidden><div class="box"><h2>Farbe wählen</h2>
+  <div class="colors"><button data-c="r" style="background:var(--r)">Rot</button><button data-c="y" style="background:var(--y)">Gelb</button><button data-c="g" style="background:var(--g)">Grün</button><button data-c="b" style="background:var(--b)">Blau</button></div>
+  <button class="ghost" id="pickx" style="margin-top:12px">Abbrechen</button></div></div>
+<div class="modal" id="end" hidden><div class="box"><h2 id="endt"></h2><p id="ends" style="color:var(--mute)"></p><button class="big" id="next">Neue Runde</button></div></div>
+
+<style>
+#bonk{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#3a1016,#000e);display:grid;place-items:center;padding:16px}
+#bonk .in{text-align:center;width:min(440px,100%)}
+#bonk svg{width:100%;height:auto;display:block}
+#bonk h2{font-size:clamp(34px,7vw,54px);margin:4px 0 12px;line-height:1}
+#ham,#head,#bump,#stars,#pow,#eo,#ex,#mn,#mh{transform-box:view-box}
+#ham{transform-origin:300px 88px}
+#head{transform-origin:160px 268px;transform:scale(1.04,.9)}
+#bump{transform-origin:160px 104px}
+#pow{transform-origin:70px 70px}
+#stars{transform-origin:160px 96px;animation:spin 1.6s linear infinite}
+#eo,#mn{opacity:0}
+#bonk.play #ham{animation:swing 1.5s cubic-bezier(.5,0,.4,1) both}
+#bonk.play #head{animation:squash 1.5s both}
+#bonk.play #bump{animation:pop 1.5s both}
+#bonk.play #pow{animation:pow 1.5s both}
+#bonk.play #eo,#bonk.play #mn{animation:before 1.5s step-end both}
+#bonk.play #ex,#bonk.play #mh,#bonk.play #starsw{animation:after 1.5s step-end both}
+#bonk.play #scene{animation:shake 1.5s both}
+#bonk.play .res{animation:fade 2.1s both}
+@keyframes swing{0%{transform:rotate(70deg)}40%{transform:rotate(98deg)}52%{transform:rotate(-5deg)}60%{transform:rotate(7deg)}70%,100%{transform:rotate(0)}}
+@keyframes squash{0%,51%{transform:scale(1,1)}56%{transform:scale(1.14,.76)}70%{transform:scale(.96,.95)}100%{transform:scale(1.04,.9)}}
+@keyframes pop{0%,52%{transform:scale(0)}64%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes pow{0%,51%{opacity:0;transform:scale(.2) rotate(-12deg)}58%{opacity:1;transform:scale(1.25) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+@keyframes before{0%{opacity:1}53%{opacity:0}}
+@keyframes after{0%{opacity:0}53%{opacity:1}}
+@keyframes shake{0%,52%{transform:none}55%{transform:translate(-6px,4px)}58%{transform:translate(5px,-3px)}61%{transform:translate(-3px,2px)}64%,100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{0%,70%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+</style>
+<div id="bonk" hidden><div class="in">
+<svg viewBox="0 0 320 340" role="img" aria-label="Eine Figur mit Locken und Brille bekommt einen Hammer auf den Kopf">
+ <g id="scene">
+  <path d="M60 340 Q72 268 160 260 Q248 268 260 340Z" fill="#2f6ad0"/><path d="M135 262 L160 292 L185 262" fill="none" stroke="#1d4fa8" stroke-width="5"/>
+  <rect x="146" y="236" width="28" height="32" fill="#e8b48c"/>
+  <g id="head">
+   <circle cx="101" cy="205" r="12" fill="#e8b48c"/><circle cx="219" cy="205" r="12" fill="#e8b48c"/>
+   <ellipse cx="160" cy="200" rx="58" ry="64" fill="#f2c29b"/>
+   <g fill="#5a3420" stroke="#3a2010" stroke-width="2">
+    <circle cx="103" cy="178" r="16"/><circle cx="106" cy="152" r="17"/><circle cx="120" cy="130" r="18"/><circle cx="142" cy="116" r="18"/><circle cx="166" cy="112" r="18"/><circle cx="190" cy="118" r="18"/><circle cx="208" cy="134" r="17"/><circle cx="217" cy="157" r="17"/><circle cx="218" cy="181" r="15"/>
+    <circle cx="128" cy="150" r="15"/><circle cx="152" cy="140" r="16"/><circle cx="177" cy="141" r="16"/><circle cx="197" cy="153" r="14"/>
+   </g>
+   <g fill="none" stroke="#8a5a36" stroke-width="2.5" stroke-linecap="round"><path d="M114 128 q6 -8 12 0"/><path d="M158 108 q6 -8 12 0"/><path d="M200 128 q6 -8 12 0"/><path d="M144 138 q6 -8 12 0"/><path d="M98 160 q6 -8 12 0"/></g>
+   <g id="eo" fill="#1b1b1b"><circle cx="138" cy="203" r="5"/><circle cx="182" cy="203" r="5"/></g>
+   <g id="ex" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"><path d="M131 196 l14 14 M145 196 l-14 14 M175 196 l14 14 M189 196 l-14 14"/></g>
+   <g fill="#ffffff40" stroke="#1b1b1b" stroke-width="4"><circle cx="138" cy="203" r="18"/><circle cx="182" cy="203" r="18"/></g>
+   <path d="M156 201 Q160 195 164 201 M120 199 L103 196 M200 199 L217 196" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+   <path id="mn" d="M144 234 Q160 246 176 234" fill="none" stroke="#7a2a1f" stroke-width="4" stroke-linecap="round"/>
+   <ellipse id="mh" cx="160" cy="238" rx="9" ry="11" fill="#7a1f1f"/>
+   <ellipse id="bump" cx="160" cy="100" rx="20" ry="13" fill="#f59a9a" stroke="#c45d5d" stroke-width="2"/>
+  </g>
+  <g id="starsw"><g id="stars" fill="#ffd23f" stroke="#8a6a00" stroke-width="1.5">
+   <path d="M100 96 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z"/><path d="M210 80 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z"/><path d="M170 56 l3 6 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1z"/>
+  </g></g>
+  <g id="ham">
+   <rect x="176" y="82" width="128" height="13" rx="5" fill="#9a6431" stroke="#5e3a17" stroke-width="2"/>
+   <rect x="128" y="44" width="54" height="64" rx="7" fill="#7b8592" stroke="#3b4048" stroke-width="3"/>
+   <rect x="128" y="44" width="54" height="12" rx="5" fill="#aab3bd"/>
+   <circle cx="304" cy="88" r="15" fill="#e8b48c" stroke="#b9845d" stroke-width="2"/>
+  </g>
+  <g id="pow"><path d="M70 38 l10 20 22 -8 -10 20 22 10 -24 6 6 22 -20 -12 -14 18 -4 -22 -24 -2 18 -14 -14 -18 22 4z" fill="#ffd23f" stroke="#000" stroke-width="3"/><text x="70" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#e3262f" stroke="#000" stroke-width="1">BONK!</text></g>
+ </g>
+</svg>
+<div class="res"><h2 id="bonkt"></h2><button class="big" id="bonkx" style="width:auto">Weiter</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+#hase{position:fixed;inset:0;z-index:20;background:#000d;display:grid;place-items:center;padding:16px}
+#hase .in{text-align:center;width:min(640px,100%)}
+#hase svg{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff}
+#hase h2{font-size:clamp(30px,6vw,48px);margin:12px 0}
+#runners,#rab,#guy,#legA,#legB,#armA,#drool,#sweat{transform-box:view-box}
+#legA,#legB{transform-origin:300px 212px}#armA{transform-origin:298px 152px}
+#hase.play #runners{animation:run 3.4s linear 2 both}
+#hase.play #rab{animation:hop .38s ease-in-out infinite}
+#hase.play #guy{animation:bob .3s ease-in-out infinite}
+#hase.play #legA{animation:legs .3s ease-in-out infinite alternate}
+#hase.play #legB{animation:legs .3s ease-in-out infinite alternate-reverse}
+#hase.play #armA{animation:grab .3s ease-in-out infinite alternate}
+#hase.play #drool{animation:drool .55s ease-in infinite}
+#hase.play #sweat{animation:drool .45s ease-in infinite}
+#hase.play .res{animation:fade 7s both}
+@keyframes run{from{transform:translateX(470px)}to{transform:translateX(-520px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes legs{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+@keyframes grab{from{transform:rotate(-12deg)}to{transform:rotate(10deg)}}
+@keyframes drool{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+</style>
+<div id="hase" hidden><div class="in">
+<svg viewBox="0 0 480 300" role="img" aria-label="Ein langer Typ mit Mittelscheitel jagt einen verängstigten Hasen über den Campus">
+ <rect width="480" height="300" fill="#9fd3ff"/><circle cx="420" cy="48" r="26" fill="#ffe27a"/>
+ <g fill="#fff" opacity=".9"><ellipse cx="90" cy="40" rx="34" ry="12"/><ellipse cx="250" cy="28" rx="40" ry="11"/></g>
+ <rect x="30" y="70" width="220" height="140" fill="#c4beb4"/><rect x="30" y="62" width="220" height="12" fill="#8f897f"/>
+ <g fill="#5d7c99">
+  <rect x="45" y="85" width="30" height="22"/><rect x="90" y="85" width="30" height="22"/><rect x="135" y="85" width="30" height="22"/><rect x="180" y="85" width="30" height="22"/>
+  <rect x="45" y="122" width="30" height="22"/><rect x="90" y="122" width="30" height="22"/><rect x="135" y="122" width="30" height="22"/><rect x="180" y="122" width="30" height="22"/>
+  <rect x="45" y="159" width="30" height="22"/><rect x="180" y="159" width="30" height="22"/></g>
+ <rect x="112" y="165" width="56" height="45" fill="#6b4a2e"/>
+ <rect x="275" y="105" width="130" height="105" fill="#b0a99e"/><g fill="#5d7c99"><rect x="288" y="120" width="24" height="18"/><rect x="326" y="120" width="24" height="18"/><rect x="364" y="120" width="24" height="18"/><rect x="288" y="152" width="24" height="18"/><rect x="364" y="152" width="24" height="18"/></g>
+ <circle cx="440" cy="170" r="30" fill="#3f8f45"/><rect x="436" y="190" width="8" height="25" fill="#6b4a2e"/>
+ <rect y="205" width="480" height="95" fill="#62b65f"/><path d="M0 262 Q240 236 480 262 L480 290 Q240 264 0 290Z" fill="#e3d3b0"/>
+ <rect x="399" y="186" width="5" height="40" fill="#555"/><rect x="352" y="166" width="100" height="26" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
+ <text x="402" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#c0002a">JGU Campus</text>
+ <g id="runners">
+  <g id="rab">
+   <ellipse cx="150" cy="262" rx="22" ry="15" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <circle cx="172" cy="263" r="7" fill="#fff" stroke="#bbb" stroke-width="2"/>
+   <circle cx="130" cy="250" r="13" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <ellipse cx="140" cy="226" rx="5" ry="17" transform="rotate(35 140 240)" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <ellipse cx="148" cy="228" rx="5" ry="17" transform="rotate(50 148 242)" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <circle cx="125" cy="247" r="6" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="122" cy="247" r="2.5" fill="#222"/>
+   <ellipse cx="118" cy="256" rx="2.5" ry="3" fill="#333"/><circle cx="117" cy="251" r="1.8" fill="#f59a9a"/>
+   <g id="sweat" fill="#7cc4ff"><path d="M140 236 q3 6 0 8 q-3 -2 0 -8z"/><path d="M152 244 q3 6 0 8 q-3 -2 0 -8z"/></g>
+   <g transform="rotate(-20 160 238)"><rect x="150" y="222" width="14" height="20" rx="2" fill="#e3262f" stroke="#fff" stroke-width="2"/><rect x="160" y="226" width="14" height="20" rx="2" fill="#1f66d1" stroke="#fff" stroke-width="2"/></g>
+   <text x="118" y="225" font-family="Lilita One,sans-serif" font-size="22" fill="#e3262f" stroke="#000" stroke-width="1">!</text>
+  </g>
+  <g id="guy">
+   <g stroke="#2b2b55" stroke-width="9" stroke-linecap="round">
+    <line id="legA" x1="300" y1="212" x2="300" y2="282"/><line id="legB" x1="300" y1="212" x2="300" y2="282"/></g>
+   <rect x="287" y="142" width="26" height="76" rx="10" fill="#7a55b5"/>
+   <line id="armA" x1="296" y1="152" x2="250" y2="176" stroke="#7a55b5" stroke-width="8" stroke-linecap="round"/>
+   <line x1="300" y1="154" x2="258" y2="186" stroke="#6a479e" stroke-width="8" stroke-linecap="round"/>
+   <rect x="295" y="128" width="10" height="16" fill="#f0c19a"/>
+   <ellipse cx="300" cy="110" rx="19" ry="22" fill="#f0c19a"/>
+   <path d="M298 82 C282 82 270 96 268 132 C276 116 284 102 298 92Z" fill="#4a321c"/>
+   <path d="M302 82 C318 82 330 96 332 132 C324 116 316 102 302 92Z" fill="#4a321c"/>
+   <circle cx="289" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="311" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/>
+   <circle cx="284" cy="110" r="3.5" fill="#111"/><circle cx="306" cy="110" r="3.5" fill="#111"/>
+   <ellipse cx="294" cy="125" rx="6" ry="5" fill="#8a1f1f"/>
+   <path id="drool" d="M292 129 q3 8 0 11 q-3 -3 0 -11z" fill="#bfe6ff" stroke="#7ab8e0" stroke-width="1"/>
+   <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="330" y1="160" x2="360" y2="160"/><line x1="336" y1="185" x2="370" y2="185"/><line x1="330" y1="235" x2="356" y2="235"/></g>
+  </g>
+ </g>
+</svg>
+<div class="res"><h2 id="hasecap">Lauf, Hase, lauf!</h2><button class="big" id="hasex" style="width:auto">Weiter</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const COLORS=['r','y','g','b'],CN={r:'Rot',y:'Gelb',g:'Grün',b:'Blau'};
+const SECRET='/linushatkeineeier', VALID=/^([rygb][0-9SRD]|w[W4]|kK)$/;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const enc=new TextEncoder();
+let peer=null,conn=null,gconn=null,mode=null,G=null,V=null,code='';
+let pending=[],lastBonk=null,lastFx=null,lastStateAt=0,botTimer=null,wildIdx=null,chatLen=-1;
+
+/* ---------- Karten ---------- */
+function face(c){
+  if(!VALID.test(c))return '';
+  if(c==='kK')return `<span class="cn">K</span><span class="ov"><span>${CARROT}</span></span><span class="cn b">K</span>`;
+  const s=c[0]==='w'?(c[1]==='4'?'+4':''):({S:'⊘',R:'⇄',D:'+2'}[c[1]]||c[1]);
+  const k=s||'W';
+  return `<span class="cn">${k}</span><span class="ov"><span>${s}</span></span><span class="cn b">${k}</span>`;
+}
+const cardEl=(c,cls='')=>`<div class="card c-${VALID.test(c)?c[0]:'x'} ${cls}">${face(c)}</div>`;
+const CARROT='<svg viewBox="0 0 40 60" width="0.9em" height="1.3em"><path d="M20 58 L10 18 Q20 10 30 18Z" fill="#ff8a1f" stroke="#b85500" stroke-width="2"/><path d="M14 30h6M16 40h5" stroke="#b85500" stroke-width="2"/><path d="M20 16 L14 2 M20 16 L20 0 M20 16 L27 3" stroke="#2e9e3e" stroke-width="4" stroke-linecap="round"/></svg>';
+const backEl='<div class="card c-x"><span class="ov"><span>★</span></span></div>';
+function cardName(c){if(c==='kK')return 'Karotte';if(c==='wW')return 'Farbwahl';if(c==='w4')return '+4';return CN[c[0]]+' '+({S:'Aussetzen',R:'Richtungswechsel',D:'+2'}[c[1]]||c[1])}
+const playable=(top,color,c)=>!!top&&(c[0]==='w'||c==='kK'||c[0]===color||(top[0]!=='w'&&c[1]===top[1]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];for(const c of COLORS){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('wW','w4');return shuffle(d)}
+
+/* ---------- Spiellogik (läuft beim Gastgeber) ---------- */
+function initState(names){return{epoch:rid(),seq:0,names,scores:[0,0],deck:[],discard:[],hands:[[],[]],color:'r',turn:0,drawn:false,winner:null,msg:'',unoCalled:[false,false],unoMiss:null,chat:[],seen:[],bonk:0,bonkWinner:null,fx:0,fxKind:null,round:0,started:false}}
+function draw(g,p,n){for(let k=0;k<n;k++){if(!g.deck.length){const top=g.discard.pop();g.deck=shuffle(g.discard.filter(x=>x!=='kK'));g.discard=top?[top]:[];if(!g.deck.length)break}g.hands[p].push(g.deck.pop())}}
+function newRound(g){
+  g.round++;g.started=true;g.deck=newDeck();g.hands=[[],[]];g.discard=[];draw(g,0,7);draw(g,1,7);
+  let t=g.deck.pop();while(!/^[rygb][0-9]$/.test(t)){g.deck.unshift(t);t=g.deck.pop()}
+  g.discard=[t];g.color=t[0];g.turn=(g.round+1)%2;g.drawn=false;g.winner=null;g.unoCalled=[false,false];g.unoMiss=null;g.bonkWinner=null;
+  g.msg=`Runde ${g.round} – ${g.names[g.turn]} beginnt`;
+}
+function apply(g,p,a){
+  if(!a||typeof a!=='object')return;
+  if(a.id){if(g.seen.includes(a.id))return;g.seen.push(a.id);if(g.seen.length>40)g.seen.shift()}
+  const o=1-p,N=g.names,h=g.hands[p],top=g.discard[g.discard.length-1];
+  switch(a.type){
+  case 'chat':{const t=String(a.text||'').trim().slice(0,140);if(t){g.chat.push({n:p,t});if(g.chat.length>30)g.chat.shift()}break}
+  case 'bonk':if(!g.started)break;if(g.winner===null){g.winner=p;g.scores[p]++}g.bonk++;g.bonkWinner=p;g.unoMiss=null;g.msg=`${N[p]} gewinnt per Hammerschlag!`;break;
+  case 'fx':if(a.k==='hase'){
+    let n=0;
+    if(g.started&&g.winner===null&&h.length){n=Math.min(2,h.length);for(let k=0;k<n;k++){const j=Math.floor(Math.random()*h.length);g.deck.unshift(h.splice(j,1)[0])}h.push('kK');if(g.unoMiss===p)g.unoMiss=null;g.msg=`Ein Hase hat ${N[p]} ${n} Karte${n>1?'n':''} geklaut und eine Karotte dagelassen`}
+    g.fx=(g.fx|0)+1;g.fxKind='hase';g.fxBy=p;g.fxN=n}break;
+  case 'next':if(g.winner!==null)newRound(g);break;
+  case 'uno':if(g.winner===null&&h.length<=2&&h.length>0){g.unoCalled[p]=true;if(g.unoMiss===p)g.unoMiss=null;g.msg=`${N[p]} ruft UNO!`}break;
+  case 'catch':if(g.unoMiss===o){draw(g,o,2);g.unoMiss=null;g.msg=`${N[p]} hat ${N[o]} erwischt – ${N[o]} zieht 2 Strafkarten`}break;
+  case 'draw':{
+    if(g.winner!==null||g.turn!==p||g.drawn||!g.started)break;
+    if(g.unoMiss===o)g.unoMiss=null;
+    draw(g,p,1);if(h.length>2)g.unoCalled[p]=false;
+    const c=h[h.length-1];
+    if(c&&playable(top,g.color,c))g.drawn=true;else g.turn=o;
+    g.msg=`${N[p]} zieht eine Karte`;break}
+  case 'pass':if(g.turn===p&&g.drawn&&g.winner===null){g.drawn=false;g.turn=o;g.msg=`${N[p]} passt`}break;
+  case 'play':{
+    if(g.winner!==null||g.turn!==p)break;
+    const i=a.i|0;if(g.drawn&&i!==h.length-1)break;
+    const c=h[i];if(!c||!playable(top,g.color,c))break;
+    if(c[0]==='w'&&!COLORS.includes(a.color))break;
+    if(g.unoMiss===o)g.unoMiss=null;
+    h.splice(i,1);g.discard.push(c);g.color=c[0]==='w'?a.color:(c==='kK'?g.color:c[0]);g.drawn=false;
+    let again=false,txt=`${N[p]} spielt ${cardName(c)}`;
+    if(c[1]==='S'||c[1]==='R'){again=true;txt+=` – ${N[o]} setzt aus`}
+    else if(c[1]==='D'){draw(g,o,2);again=true;txt+=` – ${N[o]} zieht 2`}
+    else if(c==='w4'){draw(g,o,4);again=true;txt+=` – ${N[o]} zieht 4`}
+    if(c[0]==='w')txt+=` · neue Farbe: ${CN[a.color]}`;
+    if(h.length===1&&!g.unoCalled[p])g.unoMiss=p;
+    g.unoCalled[p]=false;
+    if(!h.length){g.winner=p;g.scores[p]++;g.unoMiss=null;txt=`${N[p]} hat alle Karten abgelegt!`}
+    else g.turn=again?p:o;
+    g.msg=txt;break}
+  default:return;
+  }
+  g.seq++;
+}
+function view(g,p){
+  const v={epoch:g.epoch,seq:g.seq,me:p,names:g.names,my:g.hands[p],opp:g.hands[1-p].length,top:g.discard[g.discard.length-1]||null,color:g.color,turn:g.turn,drawn:g.drawn,deckN:g.deck.length,winner:g.winner,scores:g.scores,msg:g.msg,unoMiss:g.unoMiss,unoCalled:g.unoCalled,chat:g.chat.slice(-16),seen:g.seen.slice(-25),bonk:g.bonk,bonkWinner:g.bonkWinner,fx:g.fx|0,fxKind:g.fxKind,fxBy:g.fxBy,fxN:g.fxN|0,started:g.started,waiting:mode==='host'&&!gconn};
+  while(v.chat.length>1&&enc.encode(JSON.stringify(v)).length>3700)v.chat.shift();
+  return v;
+}
+function sync(){V=view(G,0);render(V);broadcast();scheduleBot()}
+function broadcast(){if(mode==='host'&&gconn&&gconn.open){try{gconn.send({t:'state',v:view(G,1)})}catch(e){}}}
+
+/* ---------- Aktionen ---------- */
+function act(a){
+  a.id=rid();
+  if(mode==='guest'){pending.push(a);sendPending()}
+  else if(G){apply(G,0,a);sync()}
+}
+function sendPending(){if(conn&&conn.open)for(const a of pending){try{conn.send({t:'act',a})}catch(e){}}}
+
+/* ---------- Computer-Gegner ---------- */
+function bestColor(h){const n={r:0,y:0,g:0,b:0};for(const c of h)if(c[0] in n)n[c[0]]++;return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
+function scheduleBot(){clearTimeout(botTimer);if(mode==='bot'&&G.winner===null&&(G.turn===1||G.unoMiss===0))botTimer=setTimeout(botStep,1100)}
+function botStep(){
+  const g=G,h=g.hands[1],top=g.discard[g.discard.length-1];
+  if(mode!=='bot'||g.winner!==null)return;
+  if(g.unoMiss===0&&Math.random()<.6){apply(g,1,{type:'catch'});return sync()}
+  if(g.turn!==1)return;
+  if(g.drawn){const i=h.length-1;apply(g,1,playable(top,g.color,h[i])?{type:'play',i,color:bestColor(h)}:{type:'pass'});return sync()}
+  let i=h.findIndex(c=>c[0]!=='w'&&playable(top,g.color,c));if(i<0)i=h.findIndex(c=>playable(top,g.color,c));
+  if(i<0){apply(g,1,{type:'draw'});return sync()}
+  if(h.length===2&&Math.random()<.85)apply(g,1,{type:'uno'});
+  const rest=h.filter((_,k)=>k!==i);
+  apply(g,1,{type:'play',i,color:bestColor(rest.length?rest:h)});sync();
+}
+
+/* ---------- Darstellung ---------- */
+function render(v){
+  $('#lobby').hidden=true;$('#game').hidden=false;
+  const me=v.me,o=1-me,names=v.names||['',''],my=(v.my||[]).filter(c=>VALID.test(c));
+  const myTurn=v.started&&!v.waiting&&v.turn===me&&v.winner===null;
+  $('#nameMe').textContent=(names[me]||'Du')+' (du)';$('#nameOpp').textContent=v.waiting?'Warte auf Mitspieler …':(names[o]||'…');
+  $('#nameMe').classList.toggle('turn',myTurn);$('#nameOpp').classList.toggle('turn',v.started&&v.turn===o&&v.winner===null&&!v.waiting);
+  $('#score').textContent=`${v.scores[me]} : ${v.scores[o]}`;
+  const on=Math.max(0,v.opp|0);
+  $('#backs').innerHTML=backEl.repeat(Math.min(on,24));
+  $('#oppN').textContent=v.started?`${on} Karte${on===1?'':'n'}`:'';
+  $('#oppUno').hidden=on!==1||!v.started;
+  $('#pile').innerHTML=v.top?cardEl(v.top):'';
+  $('#pile').style.setProperty('--cur',v.top?`var(--${COLORS.includes(v.color)?v.color:'r'})`:'transparent');
+  $('#deckN').textContent=v.started?`${v.deckN|0} im Stapel`:'';
+  const canDraw=myTurn&&!v.drawn;
+  $('#deck').disabled=!canDraw;$('#deck').classList.toggle('live',canDraw);
+  let st;
+  if(v.waiting)st=`Schick deinem Freund den Code ${code.toUpperCase()}`;
+  else if(!v.started)st='Gleich geht’s los …';
+  else if(v.winner!==null)st=v.winner===me?'Du hast gewonnen!':`${names[o]} hat gewonnen`;
+  else if(myTurn)st=v.drawn?'Gezogene Karte spielen oder weiter?':'Du bist dran';
+  else st=`${names[o]} ist dran`;
+  $('#stat').textContent=st;$('#msg').textContent=v.msg||'';
+  $('#uno').hidden=!(v.started&&v.winner===null&&my.length>0&&my.length<=2&&!v.unoCalled[me]);
+  $('#pass').hidden=!(myTurn&&v.drawn);
+  $('#catch').hidden=!(v.unoMiss===o&&v.winner===null);
+  $('#hand').innerHTML=my.map((c,i)=>{const ok=myTurn&&playable(v.top,v.color,c)&&(!v.drawn||i===my.length-1);
+    return `<button class="card c-${c[0]} ${ok?'ok':(myTurn?'no':'')}" data-i="${i}" ${ok?'':'tabindex="-1"'} aria-label="${esc(cardName(c))}">${face(c)}</button>`}).join('');
+  const chat=Array.isArray(v.chat)?v.chat:[];
+  if(chat.length!==chatLen||chat.length&&chatLen===-1){
+    const box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+    box.innerHTML=chat.length?chat.map(m=>`<div class="m ${m.n===me?'me':''}"><small>${esc(names[m.n]||'?')}</small>${esc(m.t)}</div>`).join(''):'<div class="empty">Noch keine Nachrichten.</div>';
+    if(near||chatLen<0)box.scrollTop=box.scrollHeight;chatLen=chat.length;
+  }
+  if(lastBonk===null)lastBonk=v.bonk|0;
+  else if((v.bonk|0)>lastBonk){lastBonk=v.bonk|0;playBonk(v.bonkWinner===me,names[o])}
+  if(lastFx===null)lastFx=v.fx|0;
+  else if((v.fx|0)>lastFx){lastFx=v.fx|0;if(v.fxKind==='hase'){const n=v.fxN|0,who=v.fxBy===me?'dir':(names[v.fxBy]||'jemandem');$('#hasecap').textContent=n?`Der Hase hat ${who} ${n} Karte${n>1?'n':''} geklaut – dafür gibt’s eine Karotte!`:'Lauf, Hase, lauf!';playFx('#hase')}}
+  const showEnd=v.winner!==null&&v.started&&$('#bonk').hidden&&$('#hase').hidden;
+  $('#end').hidden=!showEnd;
+  if(showEnd){$('#endt').textContent=v.winner===me?'Du hast gewonnen!':`${names[o]} hat gewonnen`;$('#ends').textContent=`Stand ${v.scores[me]} : ${v.scores[o]}`}
+}
+function playFx(sel){const b=$(sel);b.hidden=false;b.classList.remove('play');void b.offsetWidth;b.classList.add('play')}
+function playBonk(iWon,oppName){
+  const b=$('#bonk');$('#end').hidden=true;
+  $('#bonkt').textContent=iWon?'Du hast gewonnen!':`Verloren! ${oppName} hat gewonnen`;
+  b.hidden=false;b.classList.remove('play');void b.offsetWidth;b.classList.add('play');
+}
+
+/* ---------- Ereignisse ---------- */
+$('#hand').addEventListener('click',e=>{
+  const el=e.target.closest('.card.ok');if(!el||!V)return;
+  const i=+el.dataset.i,c=(V.my||[])[i];if(!c)return;
+  if(c[0]==='w'){wildIdx=i;$('#pick').hidden=false;$('#pick button[data-c]').focus()}
+  else act({type:'play',i});
+});
+$('#pick').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c&&wildIdx!==null){act({type:'play',i:wildIdx,color:c});wildIdx=null;$('#pick').hidden=true}});
+$('#pickx').onclick=()=>{wildIdx=null;$('#pick').hidden=true};
+$('#deck').onclick=()=>act({type:'draw'});
+$('#pass').onclick=()=>act({type:'pass'});
+$('#uno').onclick=()=>act({type:'uno'});
+$('#catch').onclick=()=>act({type:'catch'});
+$('#next').onclick=()=>act({type:'next'});
+$('#hasex').onclick=()=>{$('#hase').hidden=true;if(V)render(V)};
+$('#bonkx').onclick=()=>{$('#bonk').hidden=true;if(V)render(V)};
+$('#leave').onclick=()=>{try{peer&&peer.destroy()}catch(e){}location.hash='';location.reload()};
+const invite=()=>location.href.split('#')[0]+'#'+code.toUpperCase();
+$('#copy').onclick=()=>{const l=invite();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{$('#copy').textContent='Link kopiert!'},()=>{$('#msg').textContent='Link: '+l})};
+$('#chatform').addEventListener('submit',e=>{
+  e.preventDefault();const t=$('#chatin').value.trim();if(!t)return;$('#chatin').value='';
+  const cmd=t.toLowerCase();
+  if(cmd===SECRET)act({type:'bonk'});
+  else if(cmd==='/jonasstehtaufhasen')act({type:'fx',k:'hase'});
+  else act({type:'chat',text:t});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#pick').hidden=true;wildIdx=null}});
+
+const myName=()=>($('#name').value.trim()||'Spieler').slice(0,20);
+$('#name').value=store.get('uno-name')||'';
+$('#name').addEventListener('input',()=>store.set('uno-name',$('#name').value));
+$('#fan').innerHTML=['r7','yS','g2','bD','w4'].map((c,i)=>cardEl(c).replace('class="card','style="width:70px;transform:rotate('+(i*12-24)+'deg)" class="card')).join('');
+
+$('#bot').onclick=()=>{mode='bot';G=initState([myName(),'Computer']);newRound(G);sync()};
+
+const PFX='uno-claude-muller-';
+const NETERR={'peer-unavailable':'Kein offenes Spiel mit diesem Code gefunden.','network':'Keine Verbindung zum Vermittlungsserver.','server-error':'Vermittlungsserver nicht erreichbar.','browser-incompatible':'Dein Browser unterstützt das nicht.'};
+function newCode(){const abc='ABCDEFGHJKMNPQRSTUVWXYZ';return Array.from({length:4},()=>abc[Math.floor(Math.random()*abc.length)]).join('')}
+
+function startHost(tries=0){
+  if(!window.Peer){$('#err').textContent='Online-Bibliothek konnte nicht geladen werden – Internet prüfen.';return}
+  $('#err').textContent='';$('#host').disabled=true;$('#net').textContent='Erstelle Spiel …';
+  code=newCode();peer=new Peer(PFX+code);
+  peer.on('open',()=>{
+    mode='host';G=initState([myName(),'…']);
+    $('#codechip').hidden=false;$('#codetxt').textContent=code;
+    sync();
+  });
+  peer.on('connection',c=>{
+    if(gconn&&gconn.open){c.on('open',()=>{try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),500)});return}
+    gconn=c;
+    c.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='hello'){G.names[1]=String(d.name||'Gast').slice(0,20);if(!G.started)newRound(G);G.msg=`${G.names[1]} ist beigetreten · `+G.msg;G.seq++;sync()}
+      else if(d.t==='act'){apply(G,1,d.a);sync()}
+    });
+    c.on('close',()=>{if(gconn!==c)return;gconn=null;G.msg=`${G.names[1]} hat das Spiel verlassen – mit dem Link kann er wieder beitreten`;G.seq++;sync()});
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<5){peer.destroy();return startHost(tries+1)}
+    if(mode!=='host'){$('#err').textContent=NETERR[e.type]||'Fehler beim Erstellen. Nochmal versuchen.';$('#host').disabled=false;$('#net').textContent=''}
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  setInterval(broadcast,3000);
+}
+$('#host').onclick=()=>startHost();
+
+function startGuest(){
+  const c=$('#code').value.trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){$('#err').textContent='Der Code hat 4 Buchstaben.';return}
+  if(!window.Peer){$('#err').textContent='Online-Bibliothek konnte nicht geladen werden – Internet prüfen.';return}
+  $('#err').textContent='';$('#join').disabled=true;code=c;$('#net').textContent='Verbinde …';
+  peer=new Peer();
+  peer.on('open',()=>{
+    conn=peer.connect(PFX+c,{reliable:true});
+    const fail=setTimeout(()=>{if(!V){$('#err').textContent='Spiel nicht erreichbar. Ist der Gastgeber noch online?';$('#join').disabled=false;$('#net').textContent=''}},12000);
+    conn.on('open',()=>{
+      clearTimeout(fail);mode='guest';
+      $('#lobby').hidden=true;$('#game').hidden=false;$('#stat').textContent=`Verbunden mit Spiel ${c}`;
+      conn.send({t:'hello',name:myName()});
+    });
+    conn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='full'){$('#err').textContent='Dieses Spiel ist schon voll.';$('#lobby').hidden=false;$('#game').hidden=true;return}
+      if(d.t!=='state')return;const v=d.v;if(!v||typeof v!=='object')return;
+      if(V&&v.epoch===V.epoch&&v.seq<V.seq)return;
+      lastStateAt=Date.now();const seen=Array.isArray(v.seen)?v.seen:[];pending=pending.filter(a=>!seen.includes(a.id));
+      V=v;render(v);
+    });
+    conn.on('close',()=>{$('#stat').textContent='Verbindung verloren';$('#msg').textContent='Der Gastgeber hat das Spiel geschlossen.'});
+  });
+  peer.on('error',e=>{if(!V){$('#err').textContent=NETERR[e.type]||'Beitreten hat nicht geklappt.';$('#join').disabled=false;$('#net').textContent=''}});
+  setInterval(()=>{if(pending.length)sendPending()},2000);
+}
+$('#join').onclick=startGuest;
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')startGuest()});
+
+$('#host').disabled=false;$('#join').disabled=false;$('#net').textContent='';
+const inv=(location.hash||'').slice(1).toUpperCase();
+if(/^[A-Z]{4}$/.test(inv)){
+  $('#code').value=inv;
+  $('#intro').textContent=`Du wurdest zum Spiel ${inv} eingeladen! Gib deinen Namen ein und klick auf „Beitreten“.`;
+  $('#intro').style.cssText='color:var(--y);font-weight:800';
+  $('#host').hidden=true;$('#join').classList.add('big');$('#join').style.width='auto';$('#name').focus();
+}
+}
+</script>
+</body>
+</html>
