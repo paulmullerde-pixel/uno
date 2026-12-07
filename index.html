@@ -327,6 +327,67 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </g>
 </svg></div></div>
 <div id="hasetoast" role="status" hidden></div>
+<style>
+#prof{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:16px;cursor:pointer}
+#prof .in{width:min(640px,100%)}
+#prof svg{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff}
+.huntIn,.nuzzle,.bubble,.psweat,.brows,.spark{transform-box:fill-box}
+.nuzzle{transform-origin:50% 100%}.bubble{transform-origin:10% 100%}.spark{transform-origin:50% 50%}
+#prof.fxon .huntIn{animation:slidein .9s cubic-bezier(.2,.8,.3,1) both}
+#prof.fxon .nuzzle{animation:nuzzle .6s ease-in-out .9s infinite alternate}
+#prof.fxon .bubble{animation:pop2 .4s 1.3s both}
+#prof.fxon .psweat{animation:drool .7s ease-in 1s infinite}
+#prof.fxon .brows{animation:brows .3s 1s both}
+#prof.fxon .spark{animation:spark .5s ease-in-out infinite alternate}
+@keyframes slidein{from{transform:translateX(300px)}}
+@keyframes nuzzle{from{transform:rotate(-2deg) translateX(0)}to{transform:rotate(2deg) translateX(-5px)}}
+@keyframes pop2{from{opacity:0;transform:scale(.3)}}
+@keyframes brows{from{transform:translateY(6px)}}
+@keyframes spark{from{transform:scale(.6)}to{transform:scale(1.2)}}
+</style>
+<div id="prof" hidden title="Klicken zum Schließen"><div class="in">
+<svg viewBox="0 0 480 300" role="img" aria-label="Der Hasenjäger kuschelt sich mit großen Augen an einen glatzköpfigen Professor und bettelt um 12 Punkte">
+ <rect width="480" height="300" fill="#eadfc8"/><rect y="250" width="480" height="50" fill="#a07a52"/>
+ <rect x="18" y="18" width="250" height="100" rx="4" fill="#2f4a3a" stroke="#6b4a2e" stroke-width="7"/>
+ <text x="34" y="52" font-family="Comic Sans MS,cursive,sans-serif" font-size="20" fill="#f3f3e8">§ 823 I BGB</text>
+ <text x="34" y="88" font-family="Comic Sans MS,cursive,sans-serif" font-size="18" fill="#f3f3e8" opacity=".85">Note: ?? Punkte</text>
+ <rect x="20" y="200" width="70" height="80" fill="#7a5533"/><rect x="14" y="194" width="82" height="10" fill="#5e3f24"/>
+ <g>
+  <path d="M110 300 Q116 202 175 192 Q234 202 240 300Z" fill="#3b3f4a"/>
+  <path d="M160 194 L175 232 L190 194Z" fill="#fff"/><path d="M172 199 L178 199 L182 240 L175 250 L168 240Z" fill="#b3202a"/>
+  <g transform="rotate(-14 112 236)"><rect x="92" y="216" width="40" height="52" fill="#fff" stroke="#999"/><g stroke="#bbb" stroke-width="2"><line x1="98" y1="228" x2="126" y2="228"/><line x1="98" y1="238" x2="126" y2="238"/><line x1="98" y1="248" x2="120" y2="248"/></g><text x="112" y="262" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#b3202a">Klausur</text></g>
+  <rect x="166" y="168" width="18" height="28" fill="#e2b896"/>
+  <circle cx="139" cy="146" r="8" fill="#e2b896"/><circle cx="211" cy="146" r="8" fill="#e2b896"/>
+  <ellipse cx="175" cy="138" rx="36" ry="42" fill="#ecc4a2"/>
+  <ellipse cx="160" cy="108" rx="12" ry="5" transform="rotate(-25 160 108)" fill="#fff" opacity=".75"/>
+  <g fill="none" stroke="#c99878" stroke-width="2" stroke-linecap="round"><path d="M158 118 q17 -5 34 0"/><path d="M161 126 q14 -4 28 0"/><path d="M148 160 q4 4 8 3"/><path d="M202 160 q-4 4 -8 3"/></g>
+  <g class="brows" stroke="#8a8a8a" stroke-width="3" stroke-linecap="round"><path d="M156 133 q8 -5 15 -1"/><path d="M180 132 q8 -4 15 1"/></g>
+  <circle cx="166" cy="144" r="3" fill="#222"/><circle cx="187" cy="144" r="3" fill="#222"/>
+  <g fill="none" stroke="#333" stroke-width="2.5"><path d="M154 146 a10 8 0 0 0 20 0Z"/><path d="M178 146 a10 8 0 0 0 20 0Z"/><path d="M174 147 h4"/></g>
+  <path d="M160 164 q15 -7 30 0 q-15 4 -30 0Z" fill="#9a9a9a"/>
+  <ellipse cx="175" cy="172" rx="3.5" ry="4" fill="#7a2a1f"/>
+  <path class="psweat" d="M212 116 q4 8 0 11 q-4 -3 0 -11z" fill="#8fd0ff" stroke="#5aa8d8"/>
+ </g>
+ <g class="huntIn"><g transform="translate(-30 70) rotate(-14 300 282)"><g class="nuzzle">
+  <g stroke="#2b2b55" stroke-width="9" stroke-linecap="round"><line x1="296" y1="212" x2="290" y2="282"/><line x1="304" y1="212" x2="312" y2="282"/></g>
+  <rect x="287" y="142" width="26" height="76" rx="10" fill="#7a55b5"/>
+  <path d="M294 152 Q262 170 240 160" fill="none" stroke="#7a55b5" stroke-width="8" stroke-linecap="round"/>
+  <path d="M300 156 Q270 186 246 176" fill="none" stroke="#6a479e" stroke-width="8" stroke-linecap="round"/>
+  <rect x="295" y="128" width="10" height="16" fill="#f0c19a"/>
+  <ellipse cx="300" cy="110" rx="19" ry="22" fill="#f0c19a"/>
+  <path d="M298 82 C282 82 270 96 268 132 C276 116 284 102 298 92Z" fill="#4a321c"/>
+  <path d="M302 82 C318 82 330 96 332 132 C324 116 316 102 302 92Z" fill="#4a321c"/>
+  <circle cx="288" cy="106" r="15" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="314" cy="106" r="15" fill="#fff" stroke="#111" stroke-width="2"/>
+  <circle cx="285" cy="104" r="10" fill="#3a2410"/><circle cx="311" cy="104" r="10" fill="#3a2410"/>
+  <circle cx="281" cy="100" r="3.5" fill="#fff"/><circle cx="307" cy="100" r="3.5" fill="#fff"/><circle cx="288" cy="108" r="1.8" fill="#fff"/><circle cx="314" cy="108" r="1.8" fill="#fff"/>
+  <ellipse cx="284" cy="122" rx="5" ry="3" fill="#f59a9a" opacity=".8"/><ellipse cx="316" cy="122" rx="5" ry="3" fill="#f59a9a" opacity=".8"/>
+  <path d="M294 126 q6 4 12 0" fill="none" stroke="#8a1f1f" stroke-width="2.5" stroke-linecap="round"/>
+ </g></g></g>
+ <g fill="#ffd23f"><path class="spark" d="M330 120 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path class="spark" d="M262 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+ <g class="bubble"><path d="M296 26 h160 a12 12 0 0 1 12 12 v26 a12 12 0 0 1 -12 12 h-120 l-22 18 4 -18 h-22 a12 12 0 0 1 -12 -12 v-26 a12 12 0 0 1 12 -12z" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <text x="376" y="58" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="19" fill="#2a1300">12 Punkte, bitte?</text></g>
+</svg>
+</div></div>
 
 <script>
 {
@@ -372,7 +433,13 @@ function apply(g,p,a){
   switch(a.type){
   case 'chat':{const t=String(a.text||'').trim().slice(0,140);if(t){g.chat.push({n:p,t});if(g.chat.length>30)g.chat.shift()}break}
   case 'bonk':if(!g.started)break;if(g.winner===null){g.winner=p;g.scores[p]++}g.bonk++;g.bonkWinner=p;g.unoMiss=null;g.msg=`${N[p]} gewinnt per Hammerschlag!`;break;
-  case 'fx':if(a.k==='hase'){
+  case 'fx':if(a.k==='prof'){
+    let who=[];
+    if(g.started&&g.winner===null){const l0=g.hands[0].length,l1=g.hands[1].length;who=l0===l1?[0,1]:[l0>l1?0:1];
+      for(const q of who){draw(g,q,12);g.unoCalled[q]=false;if(g.unoMiss===q)g.unoMiss=null}
+      g.msg=who.length>1?'Gleich viele Karten – beide ziehen 12!':`${N[who[0]]} hat die meisten Karten und zieht 12!`}
+    g.fx=(g.fx|0)+1;g.fxKind='prof';g.fxBy=p;g.fxN=0;g.fxWho=who}
+  else if(a.k==='hase'){
     let n=0;
     if(g.started&&g.winner===null&&h.length){n=Math.min(2,h.length);for(let k=0;k<n;k++){const j=Math.floor(Math.random()*h.length);g.deck.unshift(h.splice(j,1)[0])}h.push('kK');if(g.unoMiss===p)g.unoMiss=null;g.msg=`Ein Hase hat ${N[p]} ${n} Karte${n>1?'n':''} geklaut und eine Karotte dagelassen`}
     g.fx=(g.fx|0)+1;g.fxKind='hase';g.fxBy=p;g.fxN=n}break;
@@ -409,7 +476,7 @@ function apply(g,p,a){
   g.seq++;
 }
 function view(g,p){
-  const v={epoch:g.epoch,seq:g.seq,me:p,names:g.names,my:g.hands[p],opp:g.hands[1-p].length,top:g.discard[g.discard.length-1]||null,color:g.color,turn:g.turn,drawn:g.drawn,deckN:g.deck.length,winner:g.winner,scores:g.scores,msg:g.msg,unoMiss:g.unoMiss,unoCalled:g.unoCalled,chat:g.chat.slice(-16),seen:g.seen.slice(-25),bonk:g.bonk,bonkWinner:g.bonkWinner,fx:g.fx|0,fxKind:g.fxKind,fxBy:g.fxBy,fxN:g.fxN|0,started:g.started,waiting:mode==='host'&&!gconn};
+  const v={epoch:g.epoch,seq:g.seq,me:p,names:g.names,my:g.hands[p],opp:g.hands[1-p].length,top:g.discard[g.discard.length-1]||null,color:g.color,turn:g.turn,drawn:g.drawn,deckN:g.deck.length,winner:g.winner,scores:g.scores,msg:g.msg,unoMiss:g.unoMiss,unoCalled:g.unoCalled,chat:g.chat.slice(-16),seen:g.seen.slice(-25),bonk:g.bonk,bonkWinner:g.bonkWinner,fx:g.fx|0,fxKind:g.fxKind,fxBy:g.fxBy,fxN:g.fxN|0,fxWho:Array.isArray(g.fxWho)?g.fxWho:[],started:g.started,waiting:mode==='host'&&!gconn};
   while(v.chat.length>1&&enc.encode(JSON.stringify(v)).length>3700)v.chat.shift();
   return v;
 }
@@ -478,12 +545,14 @@ function render(v){
   if(lastBonk===null)lastBonk=v.bonk|0;
   else if((v.bonk|0)>lastBonk){lastBonk=v.bonk|0;playBonk(v.bonkWinner===me,names[o])}
   if(lastFx===null)lastFx=v.fx|0;
-  else if((v.fx|0)>lastFx){lastFx=v.fx|0;if(v.fxKind==='hase'){const n=v.fxN|0,who=v.fxBy===me?'dir':(names[v.fxBy]||'jemandem');playHase(n?`Der Hase hat ${who} ${n} Karte${n>1?'n':''} geklaut – dafür gibt’s eine Karotte!`:'Lauf, Hase, lauf!')}}
-  const showEnd=v.winner!==null&&v.started&&$('#bonk').hidden&&$('#hase').hidden;
+  else if((v.fx|0)>lastFx){lastFx=v.fx|0;if(v.fxKind==='prof'){const w=Array.isArray(v.fxWho)?v.fxWho:[];playProf(!w.length?'':w.length>1?'Gleich viele Karten – ihr zieht beide 12!':w[0]===me?'Du hast die meisten Karten – du ziehst 12!':`${names[w[0]]||'Dein Gegner'} hat die meisten Karten und zieht 12!`)}
+    else if(v.fxKind==='hase'){const n=v.fxN|0,who=v.fxBy===me?'dir':(names[v.fxBy]||'jemandem');playHase(n?`Der Hase hat ${who} ${n} Karte${n>1?'n':''} geklaut – dafür gibt’s eine Karotte!`:'Lauf, Hase, lauf!')}}
+  const showEnd=v.winner!==null&&v.started&&$('#bonk').hidden&&$('#hase').hidden&&$('#prof').hidden;
   $('#end').hidden=!showEnd;
   if(showEnd){$('#endt').textContent=v.winner===me?'Du hast gewonnen!':`${names[o]} hat gewonnen`;$('#ends').textContent=`Stand ${v.scores[me]} : ${v.scores[o]}`}
 }
 let fxT=[];
+function playProf(cap){const b=$('#prof'),t=$('#hasetoast');b.hidden=false;b.classList.remove('fxon');void b.offsetWidth;b.classList.add('fxon');fxT.push(setTimeout(()=>{b.hidden=true;if(V)render(V)},6000));if(cap){t.textContent=cap;t.hidden=false;fxT.push(setTimeout(()=>{t.hidden=true},7000))}}
 function playHase(cap){
   fxT.forEach(clearTimeout);fxT=[];
   const box=$('#hase'),free=$('#hasefree'),toast=$('#hasetoast');
@@ -517,6 +586,7 @@ $('#pass').onclick=()=>act({type:'pass'});
 $('#uno').onclick=()=>act({type:'uno'});
 $('#catch').onclick=()=>act({type:'catch'});
 $('#next').onclick=()=>act({type:'next'});
+$('#prof').addEventListener('click',()=>{$('#prof').hidden=true;if(V)render(V)});
 $('#bonkx').onclick=()=>{$('#bonk').hidden=true;if(V)render(V)};
 $('#leave').onclick=()=>{try{peer&&peer.destroy()}catch(e){}location.hash='';location.reload()};
 const invite=()=>location.href.split('#')[0]+'#'+code.toUpperCase();
@@ -525,6 +595,7 @@ $('#chatform').addEventListener('submit',e=>{
   e.preventDefault();const t=$('#chatin').value.trim();if(!t)return;$('#chatin').value='';
   const cmd=t.toLowerCase();
   if(cmd===SECRET)act({type:'bonk'});
+  else if(cmd==='/12punkte')act({type:'fx',k:'prof'});
   else if(cmd==='/mcmilchmann')act({type:'fx',k:'hase'});
   else act({type:'chat',text:t});
 });
