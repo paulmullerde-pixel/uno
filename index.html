@@ -220,22 +220,29 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-#hase{position:fixed;inset:0;z-index:20;background:#000d;display:grid;place-items:center;padding:16px}
-#hase .in{text-align:center;width:min(640px,100%)}
+#hase{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:16px;transition:opacity .35s}
+#hase.out{opacity:0}
+#hase .in{width:min(640px,100%)}
 #hase svg{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff}
-#hase h2{font-size:clamp(30px,6vw,48px);margin:12px 0}
-#runners,#rab,#guy,#legA,#legB,#armA,#drool,#sweat{transform-box:view-box}
-#legA,#legB{transform-origin:300px 212px}#armA{transform-origin:298px 152px}
-#hase.play #runners{animation:run 3.4s linear 2 both}
-#hase.play #rab{animation:hop .38s ease-in-out infinite}
-#hase.play #guy{animation:bob .3s ease-in-out infinite}
-#hase.play #legA{animation:legs .3s ease-in-out infinite alternate}
-#hase.play #legB{animation:legs .3s ease-in-out infinite alternate-reverse}
-#hase.play #armA{animation:grab .3s ease-in-out infinite alternate}
-#hase.play #drool{animation:drool .55s ease-in infinite}
-#hase.play #sweat{animation:drool .45s ease-in infinite}
-#hase.play .res{animation:fade 7s both}
-@keyframes run{from{transform:translateX(470px)}to{transform:translateX(-520px)}}
+#hasefree{position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}
+#hasefree{--h:min(56vh,440px,70vw)}
+#hasefree .track{position:absolute;left:0;top:0;height:var(--h);aspect-ratio:260/220;filter:drop-shadow(0 10px 8px #0008)}
+#hasefree svg{width:100%;height:100%;display:block;overflow:visible}
+#hasefree.fxon .track{animation:freerun 5.2s linear both}
+@keyframes freerun{0%{transform:translate(calc(50vw - 40%),6vh)}42%{transform:translate(-110%,6vh)}42.01%{transform:translate(100vw,calc(100vh - var(--h) - 40px))}100%{transform:translate(-110%,calc(100vh - var(--h) - 40px))}}
+#hasetoast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:22;background:#fff;color:#2a1300;font-family:"Lilita One",sans-serif;font-size:clamp(18px,3vw,26px);padding:12px 22px;border-radius:16px;box-shadow:0 8px 24px #0009;width:max-content;max-width:92vw;text-align:center;animation:toast .4s both}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-20px)}}
+.runners,.rab,.guy,.legA,.legB,.armA,.drool,.sweat{transform-box:view-box}
+.legA,.legB{transform-origin:300px 212px}.armA{transform-origin:298px 152px}
+#hase.fxon .runners{animation:run 2.1s linear both}
+.fxon .rab{animation:hop .38s ease-in-out infinite}
+.fxon .guy{animation:bob .3s ease-in-out infinite}
+.fxon .legA{animation:legs .3s ease-in-out infinite alternate}
+.fxon .legB{animation:legs .3s ease-in-out infinite alternate-reverse}
+.fxon .armA{animation:grab .3s ease-in-out infinite alternate}
+.fxon .drool{animation:drool .55s ease-in infinite}
+.fxon .sweat{animation:drool .45s ease-in infinite}
+@keyframes run{from{transform:translateX(420px)}to{transform:translateX(-380px)}}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes legs{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
@@ -243,7 +250,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes drool{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
 </style>
 <div id="hase" hidden><div class="in">
-<svg viewBox="0 0 480 300" role="img" aria-label="Ein langer Typ mit Mittelscheitel jagt einen verängstigten Hasen über den Campus">
+<svg viewBox="0 0 480 300" role="img" aria-label="Ein Hase flieht über den Campus, verfolgt von einem langen Typen mit Mittelscheitel">
  <rect width="480" height="300" fill="#9fd3ff"/><circle cx="420" cy="48" r="26" fill="#ffe27a"/>
  <g fill="#fff" opacity=".9"><ellipse cx="90" cy="40" rx="34" ry="12"/><ellipse cx="250" cy="28" rx="40" ry="11"/></g>
  <rect x="30" y="70" width="220" height="140" fill="#c4beb4"/><rect x="30" y="62" width="220" height="12" fill="#8f897f"/>
@@ -257,8 +264,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  <rect y="205" width="480" height="95" fill="#62b65f"/><path d="M0 262 Q240 236 480 262 L480 290 Q240 264 0 290Z" fill="#e3d3b0"/>
  <rect x="399" y="186" width="5" height="40" fill="#555"/><rect x="352" y="166" width="100" height="26" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
  <text x="402" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#c0002a">JGU Campus</text>
- <g id="runners">
-  <g id="rab">
+ <g class="runners">
+  <g class="rab">
    <ellipse cx="150" cy="262" rx="22" ry="15" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
    <circle cx="172" cy="263" r="7" fill="#fff" stroke="#bbb" stroke-width="2"/>
    <circle cx="130" cy="250" r="13" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
@@ -266,15 +273,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <ellipse cx="148" cy="228" rx="5" ry="17" transform="rotate(50 148 242)" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
    <circle cx="125" cy="247" r="6" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="122" cy="247" r="2.5" fill="#222"/>
    <ellipse cx="118" cy="256" rx="2.5" ry="3" fill="#333"/><circle cx="117" cy="251" r="1.8" fill="#f59a9a"/>
-   <g id="sweat" fill="#7cc4ff"><path d="M140 236 q3 6 0 8 q-3 -2 0 -8z"/><path d="M152 244 q3 6 0 8 q-3 -2 0 -8z"/></g>
+   <g class="sweat" fill="#7cc4ff"><path d="M140 236 q3 6 0 8 q-3 -2 0 -8z"/><path d="M152 244 q3 6 0 8 q-3 -2 0 -8z"/></g>
    <g transform="rotate(-20 160 238)"><rect x="150" y="222" width="14" height="20" rx="2" fill="#e3262f" stroke="#fff" stroke-width="2"/><rect x="160" y="226" width="14" height="20" rx="2" fill="#1f66d1" stroke="#fff" stroke-width="2"/></g>
    <text x="118" y="225" font-family="Lilita One,sans-serif" font-size="22" fill="#e3262f" stroke="#000" stroke-width="1">!</text>
   </g>
-  <g id="guy">
+  <g class="guy">
    <g stroke="#2b2b55" stroke-width="9" stroke-linecap="round">
-    <line id="legA" x1="300" y1="212" x2="300" y2="282"/><line id="legB" x1="300" y1="212" x2="300" y2="282"/></g>
+    <line class="legA" x1="300" y1="212" x2="300" y2="282"/><line class="legB" x1="300" y1="212" x2="300" y2="282"/></g>
    <rect x="287" y="142" width="26" height="76" rx="10" fill="#7a55b5"/>
-   <line id="armA" x1="296" y1="152" x2="250" y2="176" stroke="#7a55b5" stroke-width="8" stroke-linecap="round"/>
+   <line class="armA" x1="296" y1="152" x2="250" y2="176" stroke="#7a55b5" stroke-width="8" stroke-linecap="round"/>
    <line x1="300" y1="154" x2="258" y2="186" stroke="#6a479e" stroke-width="8" stroke-linecap="round"/>
    <rect x="295" y="128" width="10" height="16" fill="#f0c19a"/>
    <ellipse cx="300" cy="110" rx="19" ry="22" fill="#f0c19a"/>
@@ -283,13 +290,43 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <circle cx="289" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="311" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/>
    <circle cx="284" cy="110" r="3.5" fill="#111"/><circle cx="306" cy="110" r="3.5" fill="#111"/>
    <ellipse cx="294" cy="125" rx="6" ry="5" fill="#8a1f1f"/>
-   <path id="drool" d="M292 129 q3 8 0 11 q-3 -3 0 -11z" fill="#bfe6ff" stroke="#7ab8e0" stroke-width="1"/>
+   <path class="drool" d="M292 129 q3 8 0 11 q-3 -3 0 -11z" fill="#bfe6ff" stroke="#7ab8e0" stroke-width="1"/>
    <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="330" y1="160" x2="360" y2="160"/><line x1="336" y1="185" x2="370" y2="185"/><line x1="330" y1="235" x2="356" y2="235"/></g>
   </g>
  </g>
 </svg>
-<div class="res"><h2 id="hasecap">Lauf, Hase, lauf!</h2><button class="big" id="hasex" style="width:auto">Weiter</button></div>
 </div></div>
+<div id="hasefree" hidden><div class="track"><svg viewBox="95 75 260 220" aria-hidden="true">
+  <g class="rab">
+   <ellipse cx="150" cy="262" rx="22" ry="15" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <circle cx="172" cy="263" r="7" fill="#fff" stroke="#bbb" stroke-width="2"/>
+   <circle cx="130" cy="250" r="13" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <ellipse cx="140" cy="226" rx="5" ry="17" transform="rotate(35 140 240)" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <ellipse cx="148" cy="228" rx="5" ry="17" transform="rotate(50 148 242)" fill="#f1f1f1" stroke="#999" stroke-width="2"/>
+   <circle cx="125" cy="247" r="6" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="122" cy="247" r="2.5" fill="#222"/>
+   <ellipse cx="118" cy="256" rx="2.5" ry="3" fill="#333"/><circle cx="117" cy="251" r="1.8" fill="#f59a9a"/>
+   <g class="sweat" fill="#7cc4ff"><path d="M140 236 q3 6 0 8 q-3 -2 0 -8z"/><path d="M152 244 q3 6 0 8 q-3 -2 0 -8z"/></g>
+   <g transform="rotate(-20 160 238)"><rect x="150" y="222" width="14" height="20" rx="2" fill="#e3262f" stroke="#fff" stroke-width="2"/><rect x="160" y="226" width="14" height="20" rx="2" fill="#1f66d1" stroke="#fff" stroke-width="2"/></g>
+   <text x="118" y="225" font-family="Lilita One,sans-serif" font-size="22" fill="#e3262f" stroke="#000" stroke-width="1">!</text>
+  </g>
+  <g class="guy">
+   <g stroke="#2b2b55" stroke-width="9" stroke-linecap="round">
+    <line class="legA" x1="300" y1="212" x2="300" y2="282"/><line class="legB" x1="300" y1="212" x2="300" y2="282"/></g>
+   <rect x="287" y="142" width="26" height="76" rx="10" fill="#7a55b5"/>
+   <line class="armA" x1="296" y1="152" x2="250" y2="176" stroke="#7a55b5" stroke-width="8" stroke-linecap="round"/>
+   <line x1="300" y1="154" x2="258" y2="186" stroke="#6a479e" stroke-width="8" stroke-linecap="round"/>
+   <rect x="295" y="128" width="10" height="16" fill="#f0c19a"/>
+   <ellipse cx="300" cy="110" rx="19" ry="22" fill="#f0c19a"/>
+   <path d="M298 82 C282 82 270 96 268 132 C276 116 284 102 298 92Z" fill="#4a321c"/>
+   <path d="M302 82 C318 82 330 96 332 132 C324 116 316 102 302 92Z" fill="#4a321c"/>
+   <circle cx="289" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="311" cy="108" r="11" fill="#fff" stroke="#111" stroke-width="2"/>
+   <circle cx="284" cy="110" r="3.5" fill="#111"/><circle cx="306" cy="110" r="3.5" fill="#111"/>
+   <ellipse cx="294" cy="125" rx="6" ry="5" fill="#8a1f1f"/>
+   <path class="drool" d="M292 129 q3 8 0 11 q-3 -3 0 -11z" fill="#bfe6ff" stroke="#7ab8e0" stroke-width="1"/>
+   <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="330" y1="160" x2="360" y2="160"/><line x1="336" y1="185" x2="370" y2="185"/><line x1="330" y1="235" x2="356" y2="235"/></g>
+  </g>
+</svg></div></div>
+<div id="hasetoast" role="status" hidden></div>
 
 <script>
 {
@@ -441,12 +478,25 @@ function render(v){
   if(lastBonk===null)lastBonk=v.bonk|0;
   else if((v.bonk|0)>lastBonk){lastBonk=v.bonk|0;playBonk(v.bonkWinner===me,names[o])}
   if(lastFx===null)lastFx=v.fx|0;
-  else if((v.fx|0)>lastFx){lastFx=v.fx|0;if(v.fxKind==='hase'){const n=v.fxN|0,who=v.fxBy===me?'dir':(names[v.fxBy]||'jemandem');$('#hasecap').textContent=n?`Der Hase hat ${who} ${n} Karte${n>1?'n':''} geklaut – dafür gibt’s eine Karotte!`:'Lauf, Hase, lauf!';playFx('#hase')}}
+  else if((v.fx|0)>lastFx){lastFx=v.fx|0;if(v.fxKind==='hase'){const n=v.fxN|0,who=v.fxBy===me?'dir':(names[v.fxBy]||'jemandem');playHase(n?`Der Hase hat ${who} ${n} Karte${n>1?'n':''} geklaut – dafür gibt’s eine Karotte!`:'Lauf, Hase, lauf!')}}
   const showEnd=v.winner!==null&&v.started&&$('#bonk').hidden&&$('#hase').hidden;
   $('#end').hidden=!showEnd;
   if(showEnd){$('#endt').textContent=v.winner===me?'Du hast gewonnen!':`${names[o]} hat gewonnen`;$('#ends').textContent=`Stand ${v.scores[me]} : ${v.scores[o]}`}
 }
-function playFx(sel){const b=$(sel);b.hidden=false;b.classList.remove('play');void b.offsetWidth;b.classList.add('play')}
+let fxT=[];
+function playHase(cap){
+  fxT.forEach(clearTimeout);fxT=[];
+  const box=$('#hase'),free=$('#hasefree'),toast=$('#hasetoast');
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restart=el=>{el.classList.remove('fxon','out');void el.offsetWidth;el.classList.add('fxon')};
+  toast.textContent=cap;
+  if(still){toast.hidden=false;fxT.push(setTimeout(()=>{toast.hidden=true},5000));return}
+  free.hidden=true;box.hidden=false;restart(box);
+  fxT.push(setTimeout(()=>{box.classList.add('out');free.hidden=false;restart(free);toast.hidden=false},1900));
+  fxT.push(setTimeout(()=>{box.hidden=true;box.classList.remove('out');if(V)render(V)},2300));
+  fxT.push(setTimeout(()=>{free.hidden=true;free.classList.remove('fxon')},7200));
+  fxT.push(setTimeout(()=>{toast.hidden=true},8500));
+}
 function playBonk(iWon,oppName){
   const b=$('#bonk');$('#end').hidden=true;
   $('#bonkt').textContent=iWon?'Du hast gewonnen!':`Verloren! ${oppName} hat gewonnen`;
@@ -467,7 +517,6 @@ $('#pass').onclick=()=>act({type:'pass'});
 $('#uno').onclick=()=>act({type:'uno'});
 $('#catch').onclick=()=>act({type:'catch'});
 $('#next').onclick=()=>act({type:'next'});
-$('#hasex').onclick=()=>{$('#hase').hidden=true;if(V)render(V)};
 $('#bonkx').onclick=()=>{$('#bonk').hidden=true;if(V)render(V)};
 $('#leave').onclick=()=>{try{peer&&peer.destroy()}catch(e){}location.hash='';location.reload()};
 const invite=()=>location.href.split('#')[0]+'#'+code.toUpperCase();
