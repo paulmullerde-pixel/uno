@@ -476,7 +476,7 @@ $('#chatform').addEventListener('submit',e=>{
   e.preventDefault();const t=$('#chatin').value.trim();if(!t)return;$('#chatin').value='';
   const cmd=t.toLowerCase();
   if(cmd===SECRET)act({type:'bonk'});
-  else if(cmd==='/jonasstehtaufhasen')act({type:'fx',k:'hase'});
+  else if(cmd==='/mcmilchmann')act({type:'fx',k:'hase'});
   else act({type:'chat',text:t});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#pick').hidden=true;wildIdx=null}});
