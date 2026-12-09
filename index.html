@@ -341,9 +341,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 #chadfx svg{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff}
 #chadfx g{transform-box:view-box}
 .karms{transform-origin:240px 206px}
-.barLift{transform:translateY(-85px)}
-#chadfx.fxon .barPress{animation:press .55s ease-in-out 6 alternate both}
-#chadfx.fxon .karms{animation:armsP .55s ease-in-out 6 alternate,armsH 3.6s steps(1,end) both}
+.barLift{transform:translateY(-98px)}.barPress{transform:translateY(13px)}.help{opacity:0}
+#chadfx.fxon .barPress{animation:sink 3.4s ease-in both}
+#chadfx.fxon .karms{animation:armsSink 3.4s ease-in both,armsH 3.6s steps(1,end) both}
+#chadfx.fxon .help{animation:help 3.6s both}
 #chadfx.fxon .karms2{animation:armsS 3.6s steps(1,end) both}
 #chadfx.fxon .kface{animation:redden 2.8s ease-in both}
 #chadfx.fxon .steam{animation:puff .9s ease-out 1.4s infinite both}
@@ -355,8 +356,9 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 #chadfx.fxon .coin{animation:throw 1.1s ease-out infinite both}
 #chadfx.fxon .dots{animation:fadein .4s 5.6s both}
 .kface{fill:#e53935}
-@keyframes press{from{transform:translateY(0)}to{transform:translateY(-18px)}}
-@keyframes armsP{from{transform:scaleY(1)}to{transform:scaleY(1.9)}}
+@keyframes sink{0%{transform:translateY(0)}20%{transform:translateY(3px)}25%{transform:translateY(1px)}45%{transform:translateY(7px)}50%{transform:translateY(5px)}70%{transform:translateY(11px)}75%{transform:translateY(9px)}100%{transform:translateY(13px)}}
+@keyframes armsSink{0%{transform:scaleY(1)}20%{transform:scaleY(.85)}25%{transform:scaleY(.95)}45%{transform:scaleY(.65)}50%{transform:scaleY(.75)}70%{transform:scaleY(.45)}75%{transform:scaleY(.55)}100%{transform:scaleY(.35)}}
+@keyframes help{0%,48%{opacity:0}50%,99%{opacity:1}100%{opacity:0}}
 @keyframes armsH{0%{opacity:1}100%{opacity:0}}
 @keyframes armsS{0%{opacity:0}100%{opacity:1}}
 @keyframes redden{from{fill:#f2c9a5}}
@@ -372,7 +374,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 .opp .mini.peek .card{width:30px;margin:0;font-size:7.5px;border-width:2px;border-radius:5px}
 </style>
 <div id="chadfx" hidden title="Klicken zum Schließen"><div class="in">
-<svg viewBox="0 0 480 300" role="img" aria-label="Ein kleiner Junge scheitert beim Bankdrücken, ein Typ mit riesigem Kinn hebt die Stange mit einem Finger, drei Fans jubeln und werfen Kleingeld">
+<svg viewBox="0 0 480 300" role="img" aria-label="Ein kleiner Junge wird beim Bankdrücken von der leeren Stange erdrückt, ein Typ mit riesigem Kinn hebt die Stange mit einem Finger, drei Fans jubeln und werfen Kleingeld">
  <rect width="480" height="300" fill="#2b3340"/><rect x="18" y="18" width="150" height="120" fill="#5d7387" opacity=".45"/><path d="M40 130 L90 26 M70 130 L120 26" stroke="#fff" stroke-width="6" opacity=".12"/>
  <text x="410" y="46" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="30" fill="#ff4f8b" stroke="#7a0f37" stroke-width="1">GYM</text>
  <rect y="232" width="480" height="68" fill="#1d1f24"/><path d="M0 250 H480 M0 272 H480" stroke="#2c2f36" stroke-width="2"/>
@@ -449,11 +451,11 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
  <rect x="234" y="197" width="12" height="5" fill="#fff" stroke="#333"/><path d="M238 197 v5 M242 197 v5" stroke="#333"/>
  <g class="steam" style="--sx:-16px" fill="#eee"><circle cx="216" cy="186" r="5"/><circle cx="210" cy="180" r="4"/></g>
  <g class="steam" style="--sx:16px" fill="#eee"><circle cx="264" cy="186" r="5"/><circle cx="270" cy="180" r="4"/></g>
+ <g class="help"><rect x="276" y="208" width="62" height="22" rx="10" fill="#fff" stroke="#222" stroke-width="2"/><path d="M280 214 l-12 -6 8 10z" fill="#fff" stroke="#222" stroke-width="2"/><text x="307" y="224" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#c62828">Hilfe…</text></g>
  <g class="barLift"><g class="barPress">
   <g class="karms" stroke="#f2c9a5" stroke-width="7" stroke-linecap="round"><line x1="222" y1="206" x2="220" y2="186"/><line x1="258" y1="206" x2="260" y2="186"/></g>
   <rect x="110" y="182" width="260" height="6" rx="2" fill="#a9afb5"/>
-  <rect x="112" y="160" width="14" height="50" rx="3" fill="#222"/><rect x="128" y="166" width="9" height="38" rx="2" fill="#3a3a3a"/>
-  <rect x="354" y="160" width="14" height="50" rx="3" fill="#222"/><rect x="343" y="166" width="9" height="38" rx="2" fill="#3a3a3a"/>
+  <rect x="110" y="180" width="34" height="10" rx="3" fill="#c3c8cd"/><rect x="336" y="180" width="34" height="10" rx="3" fill="#c3c8cd"/>
  </g></g>
 </svg>
 </div></div>
